@@ -208,7 +208,9 @@ export function ImageUploadField({
                 <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 truncate">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span className="truncate">
-                    {activeValue.startsWith('/uploads/')
+                    {activeValue.startsWith('data:')
+                      ? 'Base64 Image Ready'
+                      : activeValue.startsWith('/uploads/')
                       ? activeValue.split('/').pop()
                       : activeValue.length > 35
                       ? activeValue.substring(0, 35) + '...'
@@ -216,7 +218,7 @@ export function ImageUploadField({
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-0.5">
-                  Saved to backend upload storage
+                  {activeValue.startsWith('data:') ? 'Stored as Base64 Data URL' : 'Saved image URL'}
                 </p>
 
                 <div className="flex items-center gap-2 mt-2">
@@ -265,7 +267,7 @@ export function ImageUploadField({
                 <div>
                   <p className="text-xs font-semibold text-slate-700">
                     {isUploading ? (
-                      'Uploading to backend disk...'
+                      'Converting & saving Base64 image...'
                     ) : (
                       <>
                         <span className="text-[#D98200] font-extrabold hover:underline">

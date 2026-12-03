@@ -258,7 +258,7 @@ export default function MyProfilePage() {
           populateData(response.data.admin)
         }
       }
-      showToast('Profile photo uploaded and saved locally in backend uploads folder!')
+      showToast('Profile photo saved as Base64 successfully!')
     } catch (error) {
       setIsUploadingPhoto(false)
       showToast(error.response?.data?.message || 'Failed to upload photo')

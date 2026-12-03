@@ -26,6 +26,12 @@ export default function AdminLayout() {
     if (path.includes('manage-category') || path.includes('categories') || path.includes('category')) {
       return 'Manage Category'
     }
+    if (path.includes('transport-division')) {
+      return 'Transport Division'
+    }
+    if (path.includes('material-division')) {
+      return 'Material Division'
+    }
     if (path.includes('approval')) {
       return 'Listing Approval / Rejection'
     }
@@ -82,6 +88,10 @@ export default function AdminLayout() {
       navigate('/manage-machines')
     } else if (tabName === 'Manage Category') {
       navigate('/manage-category')
+    } else if (tabName === 'Transport Division') {
+      navigate('/transport-division')
+    } else if (tabName === 'Material Division') {
+      navigate('/material-division')
     } else if (tabName === 'Manage Listing') {
       navigate('/listings')
     } else if (tabName === 'Listing Approval / Rejection') {

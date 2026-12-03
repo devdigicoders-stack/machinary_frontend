@@ -118,6 +118,18 @@ export function Sidebar({ isOpen, onClose, activeTab = 'Dashboard', onTabChange 
       ],
     },
     {
+      title: 'TRANSPORT DIVISION',
+      items: [
+        { name: 'Transport Division', icon: Truck, path: '/transport-division' },
+      ],
+    },
+    {
+      title: 'MATERIAL DIVISION',
+      items: [
+        { name: 'Material Division', icon: Layers, path: '/material-division' },
+      ],
+    },
+    {
       title: 'LISTINGS & APPROVALS',
       items: [
         { 

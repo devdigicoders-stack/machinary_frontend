@@ -25,6 +25,8 @@ import ListingDetailPage from './pages/listings/ListingDetailPage'
 import CategoryDetailPage from './pages/categories/CategoryDetailPage'
 import OwnerDetailPage from './pages/owners/OwnerDetailPage'
 import MachineDetailPage from './pages/machines/MachineDetailPage'
+import ManageTransportPage from './pages/transport/ManageTransportPage'
+import ManageMaterialPage from './pages/material/ManageMaterialPage'
 
 function App() {
   return (
@@ -51,6 +53,8 @@ function App() {
           <Route path="/categories" element={<ManageCategoryPage />} />
           <Route path="/categories/:id" element={<CategoryDetailPage />} />
           <Route path="/manage-category/:id" element={<CategoryDetailPage />} />
+          <Route path="/transport-division" element={<ManageTransportPage />} />
+          <Route path="/material-division" element={<ManageMaterialPage />} />
           
           {/* Listings & Moderation routes */}
           <Route path="/listings" element={<ManageListingsPage />} />

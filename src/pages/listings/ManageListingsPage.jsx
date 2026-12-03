@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Plus, ChevronRight, RefreshCw, AlertCircle } from 'lucide-react'
 import { ListingStatsCards } from '../../components/listings/ListingStatsCards'
 import { ListingFilters } from '../../components/listings/ListingFilters'
@@ -11,6 +11,9 @@ import { listingService } from '../../services/listingService'
 import { categoryService } from '../../services/categoryService'
 
 export default function ManageListingsPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const initialCategory = searchParams.get('category') || 'All'
+
   const [toastMessage, setToastMessage] = useState('')
   const [loading, setLoading] = useState(true)
   const [listings, setListings] = useState([])
@@ -34,10 +37,16 @@ export default function ManageListingsPage() {
   // Filters State
   const [activeTab, setActiveTab] = useState('All')
   const [searchTerm, setSearchTerm] = useState('')
-  const [categoryFilter, setCategoryFilter] = useState('All')
+  const [categoryFilter, setCategoryFilter] = useState(initialCategory)
   const [typeFilter, setTypeFilter] = useState('All')
   const [statusFilter, setStatusFilter] = useState('All')
   const [cityFilter, setCityFilter] = useState('All')
+
+  // Sync categoryFilter if URL ?category= changes
+  useEffect(() => {
+    const urlCat = searchParams.get('category') || 'All'
+    setCategoryFilter(urlCat)
+  }, [searchParams])
 
   // Modals & Drawer State
   const [selectedListing, setSelectedListing] = useState(null)
@@ -88,6 +97,7 @@ export default function ManageListingsPage() {
 
       if (currentCat && currentCat !== 'All') {
         params.category = currentCat
+        params.exactCategory = 'true'
       }
 
       if (currentType && currentType !== 'All') {
@@ -159,6 +169,15 @@ export default function ManageListingsPage() {
     showToast('Applied active filters')
   }
 
+  const handleCategoryChange = (nextCat) => {
+    setCategoryFilter(nextCat)
+    if (nextCat && nextCat !== 'All') {
+      setSearchParams({ category: nextCat })
+    } else {
+      setSearchParams({})
+    }
+  }
+
   const handleResetFilters = () => {
     setActiveTab('All')
     setSearchTerm('')
@@ -166,6 +185,7 @@ export default function ManageListingsPage() {
     setTypeFilter('All')
     setStatusFilter('All')
     setCityFilter('All')
+    setSearchParams({})
     fetchListings({
       activeTab: 'All',
       searchTerm: '',
@@ -332,6 +352,34 @@ export default function ManageListingsPage() {
       {/* 1. Dynamic KPI Metric Cards */}
       <ListingStatsCards stats={stats} />
 
+      {/* Active Category Filter Pill Banner (when opened from Manage Categories or filtered) */}
+      {categoryFilter && categoryFilter !== 'All' && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-amber-50 border border-amber-200 rounded-lg text-xs">
+          <div className="flex items-center gap-2 text-amber-900 font-semibold">
+            <span>Showing listings for category:</span>
+            <span className="px-2.5 py-0.5 bg-[#F5A623] text-slate-950 font-black rounded-md">
+              {categoryFilter}
+            </span>
+            <span className="text-amber-700">({pagination.total || listings.length} found)</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/manage-category"
+              className="px-2.5 py-1 bg-white hover:bg-amber-100 text-amber-900 font-bold rounded-md border border-amber-200 transition-colors"
+            >
+              Back to Categories
+            </Link>
+            <button
+              type="button"
+              onClick={() => handleCategoryChange('All')}
+              className="px-2.5 py-1 bg-amber-900 hover:bg-amber-800 text-white font-bold rounded-md transition-colors cursor-pointer"
+            >
+              Show All
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* 2. Tabs, Dynamic Categories from Atlas, and Filters */}
       <ListingFilters
         activeTab={activeTab}
@@ -339,7 +387,7 @@ export default function ManageListingsPage() {
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         categoryFilter={categoryFilter}
-        onCategoryChange={setCategoryFilter}
+        onCategoryChange={handleCategoryChange}
         typeFilter={typeFilter}
         onTypeChange={setTypeFilter}
         statusFilter={statusFilter}

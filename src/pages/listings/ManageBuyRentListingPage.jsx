@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   Truck,
   Search,
@@ -23,6 +23,9 @@ import { categoryService } from '../../services/categoryService'
 import { getImageUrl } from '../../utils/imageUtils'
 
 export default function ManageBuyRentListingPage() {
+  const [searchParams] = useSearchParams()
+  const initialCategory = searchParams.get('category') || 'All'
+
   const [toastMessage, setToastMessage] = useState('')
   const [loading, setLoading] = useState(true)
   const [listings, setListings] = useState([])
@@ -37,8 +40,13 @@ export default function ManageBuyRentListingPage() {
   // Filters
   const [activeTab, setActiveTab] = useState('All') // 'All' | 'Rent' | 'Sale'
   const [searchTerm, setSearchTerm] = useState('')
-  const [categoryFilter, setCategoryFilter] = useState('All')
+  const [categoryFilter, setCategoryFilter] = useState(initialCategory)
   const [availabilityFilter, setAvailabilityFilter] = useState('All')
+
+  useEffect(() => {
+    const urlCat = searchParams.get('category') || 'All'
+    setCategoryFilter(urlCat)
+  }, [searchParams])
 
   // Modals & Drawers
   const [showAddModal, setShowAddModal] = useState(false)
@@ -74,7 +82,10 @@ export default function ManageBuyRentListingPage() {
       }
       if (activeTab !== 'All') params.type = activeTab
       if (searchTerm.trim()) params.search = searchTerm.trim()
-      if (categoryFilter !== 'All') params.category = categoryFilter
+      if (categoryFilter !== 'All') {
+        params.category = categoryFilter
+        params.exactCategory = 'true'
+      }
       if (availabilityFilter !== 'All') params.availability = availabilityFilter
 
       const res = await listingService.getListings(params)

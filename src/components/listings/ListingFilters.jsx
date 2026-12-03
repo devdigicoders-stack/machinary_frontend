@@ -29,7 +29,7 @@ export function ListingFilters({
     { id: 'Featured', label: 'Featured' },
   ]
 
-  const categoryList = ['All', ...(categories.length > 0 ? categories : [
+  const baseCategories = categories.length > 0 ? categories : [
     'Backhoe Loaders',
     'Dump Trucks',
     'Excavators',
@@ -38,7 +38,14 @@ export function ListingFilters({
     'Road Rollers',
     'Concrete Equipment',
     'Generators',
-  ])]
+  ]
+  const categoryList = [
+    'All',
+    ...baseCategories,
+    ...(categoryFilter && categoryFilter !== 'All' && !baseCategories.includes(categoryFilter)
+      ? [categoryFilter]
+      : []),
+  ]
 
   const cityList = cities.length > 0 ? ['All', ...cities] : [
     'All',
